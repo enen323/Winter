@@ -10,19 +10,19 @@ spring:
       thread-name-prefix: campus-pass-scheduler-
   datasource:
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: ${MYSQL_URL}
-      username: ${MYSQL_USERNAME}
-      password: ${MYSQL_PASSWORD}
+      url: jdbc:mysql://localhost:3306/campus-pass?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      username: root
+      password: 1234
   data:
       redis:
-        host: ${REDIS_HOST}
-        port: ${REDIS_PORT:6379}
+        host: localhost
+        port: 6379
   rabbitmq:
-    host: ${RABBITMQ_HOST}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME}
-    password: ${RABBITMQ_PASSWORD}
-    virtual-host: ${RABBITMQ_VIRTUAL_HOST}
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    virtual-host: /
     listener:
       simple:
         prefetch: 1  #每次只能获取一条消息，处理完成才能获取下一个消息，避免预分配导致处理速度不同的消费者均分要处理的消息
@@ -43,5 +43,5 @@ logging:
 
 campus-pass:
   jwt:
-    secret-base64: ${CAMPUS_PASS_JWT_SECRET}
+    secret-base64: G+L2Koy0O/lvt29MLiq1x1wJ4lhUgzHQkxy0HXrU9XE=
 

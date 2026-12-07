@@ -122,7 +122,10 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
         return Result.ok(vo);
     }
 
+    // [perf-ab / before] 同步直写基线版：不使用 Redis 预扣、不发送 MQ，
+    // 在单事务内同步完成名额扣减与报名落库，用于测量“Redis 预扣 + 异步落库”的收益。
     @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result<String> registerActivity(Long activityId) {
         Long userId = currentUserId();
 
@@ -131,52 +134,83 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
             error(ErrorCode.ACCOUNT_DISABLED, "账号不可用");
         }
 
-        String requestId = UUID.randomUUID().toString();
-
-        String activityOfRegistrationKey = "registration:activity:" + activityId;
-
-        String participantsOfActivityKey = "registration:participant:" + activityId + ":" + userId;
-
-        String messageKey = "registration:message:" + requestId;
-
-        String pendingKey = "registration:message:pending";
-
-        int random = ThreadLocalRandom.current().nextInt(0, 30);
-
-        long sendTime = System.currentTimeMillis();
-
-        Long result = stringRedisTemplate.execute(REGISTER_ACTIVITY_SCRIPT,
-                List.of(activityOfRegistrationKey, participantsOfActivityKey, messageKey, pendingKey),
-                Long.toString(sendTime), requestId, Integer.toString(random), Long.toString(activityId),
-                Long.toString(userId));
-
-        if (result == -1) {
-            error(ErrorCode.INTERNAL_ERROR, "服务器异常");
+        Activity activity = activityService.getById(activityId);
+        if (activity == null || activity.getStatus() != 1) {
+            error(ErrorCode.ACTIVITY_NOT_FOUND, "活动不存在");
         }
-        if (result == -2) {
+
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(activity.getRegistrationStartTime())
+                || !now.isBefore(activity.getRegistrationEndTime())) {
             error(ErrorCode.REGISTRATION_CLOSED, "现在不在报名时间内");
         }
-        if (result == 2) {
+
+        Registration registration = lambdaQuery()
+                .eq(Registration::getActivityId, activityId)
+                .eq(Registration::getUserId, userId).one();
+        if (registration != null && registration.getStatus() == 0) {
             error(ErrorCode.ALREADY_REGISTERED, "您已经报名过了");
         }
 
-        MessageDTO messageDTO = new MessageDTO();
-        messageDTO.setActivityId(activityId);
-        messageDTO.setUserId(userId);
-        messageDTO.setRequestId(requestId);
-        messageDTO.setSendTime(sendTime);
-
-        if (result == 1) {
-            messageDTO.setCacheStatus(1);
-            rabbitTemplate.convertAndSend("campuspass.direct", "registerActivity",
-                    JSONUtil.toJsonStr(messageDTO));
-            return Result.okWithMessage("报名人数已满，已自动帮您提交候补请求",requestId);
+        WaitList candidate = waitListService.lambdaQuery()
+                .eq(WaitList::getActivityId, activityId)
+                .eq(WaitList::getUserId, userId).one();
+        if (candidate != null && candidate.getStatus() == 0) {
+            error(ErrorCode.ALREADY_REGISTERED, "您已经报名过了");
         }
 
-        messageDTO.setCacheStatus(0);
-        rabbitTemplate.convertAndSend("campuspass.direct", "registerActivity",
-                JSONUtil.toJsonStr(messageDTO));
-        return Result.okWithMessage("报名请求提交成功",requestId);
+        String requestId = UUID.randomUUID().toString();
+
+        Request request = new Request();
+        request.setActivityId(activityId);
+        request.setUserId(userId);
+        request.setRequestId(requestId);
+        request.setStatus(0);
+        requireSuccess(requestService.save(request));
+
+        // 条件更新保证不超卖：只有 remaining_capacity > 0 才会扣减成功。
+        boolean deducted = activityService.lambdaUpdate()
+                .eq(Activity::getActivityId, activityId)
+                .gt(Activity::getRemainingCapacity, 0)
+                .setSql("remaining_capacity = remaining_capacity - 1")
+                .update();
+
+        if (!deducted) {
+            if (candidate == null) {
+                candidate = new WaitList();
+                candidate.setActivityId(activityId);
+                candidate.setUserId(userId);
+                candidate.setStatus(0);
+                requireSuccess(waitListService.save(candidate));
+            } else {
+                requireSuccess(waitListService.lambdaUpdate()
+                        .eq(WaitList::getWaitId, candidate.getWaitId())
+                        .set(WaitList::getStatus, 0)
+                        .set(WaitList::getJoinTime, LocalDateTime.now())
+                        .set(WaitList::getPromotedTime, null)
+                        .update());
+            }
+            requireSuccess(requestService.lambdaUpdate()
+                    .eq(Request::getRequestId, requestId)
+                    .set(Request::getStatus, 1).update());
+            return Result.okWithMessage("报名人数已满，已自动帮您提交候补请求", requestId);
+        }
+
+        if (registration == null) {
+            registration = new Registration();
+            registration.setActivityId(activityId);
+            registration.setUserId(userId);
+            registration.setStatus(0);
+            requireSuccess(save(registration));
+        } else {
+            requireSuccess(lambdaUpdate()
+                    .eq(Registration::getRegistrationId, registration.getRegistrationId())
+                    .set(Registration::getStatus, 0).update());
+        }
+        requireSuccess(requestService.lambdaUpdate()
+                .eq(Request::getRequestId, requestId)
+                .set(Request::getStatus, 1).update());
+        return Result.okWithMessage("报名请求提交成功", requestId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

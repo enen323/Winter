@@ -75,7 +75,7 @@ async function handleSignup(): Promise<void> {
       password: form.password,
       code: form.code,
     })
-    ElMessage.success('注册成功，请登录')
+    ElMessage.success({ message: '注册成功，请登录', duration: 1500 })
     await router.replace({ name: 'login' })
   } catch (error) {
     ElMessage.error(error instanceof ApiError ? error.message : '注册失败，请稍后重试')

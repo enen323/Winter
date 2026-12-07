@@ -89,7 +89,7 @@ async function handleLogin(): Promise<void> {
     }
 
     authStore.saveLogin(result.data)
-    ElMessage.success(`欢迎回来，${result.data.userName}`)
+    ElMessage.success({ message: `欢迎回来，${result.data.userName}`, duration: 1500 })
 
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     await router.replace(redirect)
