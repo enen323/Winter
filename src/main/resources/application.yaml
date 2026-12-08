@@ -43,7 +43,7 @@ logging:
 
 campus-pass:
   jwt:
-    secret-base64: ${CAMPUS_PASS_JWT_SECRET}
+    secret-base64: G+L2Koy0O/lvt29MLiq1x1wJ4lhUgzHQkxy0HXrU9XE=
   rate-limit:
     registration:
       enabled: ${CAMPUS_PASS_REGISTRATION_LIMIT_ENABLED:true}
