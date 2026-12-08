@@ -47,6 +47,6 @@ campus-pass:
   rate-limit:
     registration:
       enabled: ${CAMPUS_PASS_REGISTRATION_LIMIT_ENABLED:true}
-      capacity: ${CAMPUS_PASS_REGISTRATION_LIMIT_CAPACITY:10}
-      refill-per-second: ${CAMPUS_PASS_REGISTRATION_LIMIT_REFILL:2}
+      capacity: ${CAMPUS_PASS_REGISTRATION_LIMIT_CAPACITY:100}
+      refill-per-second: ${CAMPUS_PASS_REGISTRATION_LIMIT_REFILL:20}
 

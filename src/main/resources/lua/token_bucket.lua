@@ -4,7 +4,8 @@
 -- ARGV[2]: refillPerSecond
 -- ARGV[3]: nowMillis
 -- ARGV[4]: 本次消耗令牌数（固定 1）
--- 返回：1 放行 / 0 拒绝 / -1 参数非法 / -2 时钟回拨
+-- 返回：1 放行 / 0 拒绝 / -1 参数非法
+-- 时钟回拨（并发下应用传入时间乱序）不报错，按 lastTs 处理：不补充、不写回更小时间戳。
 
 local key = KEYS[1]
 local capacity = tonumber(ARGV[1])
@@ -28,11 +29,14 @@ if tokens == nil or lastTs == nil then
     lastTs = now
 end
 
-if now < lastTs then
-    return -2
+-- 并发下各线程取 System.currentTimeMillis() 的顺序可能与 Redis 执行顺序不一致。
+-- 把时间钳到 lastTs：乱序请求这一次不补充令牌，但照常判断放行，避免误报 500。
+local effectiveNow = now
+if effectiveNow < lastTs then
+    effectiveNow = lastTs
 end
 
-tokens = math.min(capacity, tokens + (now - lastTs) / 1000 * refill)
+tokens = math.min(capacity, tokens + (effectiveNow - lastTs) / 1000 * refill)
 
 local allowed = 0
 if tokens >= requested then
@@ -40,7 +44,7 @@ if tokens >= requested then
     allowed = 1
 end
 
-redis.call('HSET', key, 'tokens', tokens, 'ts', now)
+redis.call('HSET', key, 'tokens', tokens, 'ts', effectiveNow)
 local idleTtl = math.ceil(capacity / refill * 1000) + 1000
 redis.call('PEXPIRE', key, idleTtl)
 
