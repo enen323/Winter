@@ -25,5 +25,8 @@ public class RedisConstants {
     public static final String CODE_VERIFY_RATE_LIMIT_KEY_PREFIX = "login:times:code:";
     public static final String RESET_PASSWORD_RATE_LIMIT_KEY_PREFIX = "forget-password:times:";
 
+    // 报名令牌桶，后接活动 ID
+    public static final String REGISTRATION_RATE_LIMIT_KEY_PREFIX = "registration:rate:activity:";
+
     public static final Long LOGIN_TTL=60*12L;
 }

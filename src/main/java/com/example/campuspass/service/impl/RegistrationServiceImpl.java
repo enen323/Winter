@@ -13,6 +13,7 @@ import com.example.campuspass.listener.RegistrationDeadLetterConsumer;
 import com.example.campuspass.mapper.RegistrationMapper;
 import com.example.campuspass.service.*;
 import com.example.campuspass.service.support.ActivityLock;
+import com.example.campuspass.service.support.RegistrationRateLimiter;
 import com.example.campuspass.service.support.UserLock;
 import com.example.campuspass.vo.PageResultVO;
 import com.example.campuspass.vo.RegistrationVO;
@@ -59,6 +60,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
     private UserLock userLock;
     @Autowired
     private RegistrationDeadLetterConsumer registrationDeadLetterConsumer;
+    @Autowired
+    private RegistrationRateLimiter registrationRateLimiter;
     @Autowired
     @Lazy
     private RegistrationServiceImpl self;
@@ -130,6 +133,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
         if (user == null || !Integer.valueOf(0).equals(user.getStatus())) {
             error(ErrorCode.ACCOUNT_DISABLED, "账号不可用");
         }
+
+        registrationRateLimiter.requireToken(activityId);
 
         String requestId = UUID.randomUUID().toString();
 

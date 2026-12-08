@@ -44,4 +44,9 @@ logging:
 campus-pass:
   jwt:
     secret-base64: ${CAMPUS_PASS_JWT_SECRET}
+  rate-limit:
+    registration:
+      enabled: ${CAMPUS_PASS_REGISTRATION_LIMIT_ENABLED:true}
+      capacity: ${CAMPUS_PASS_REGISTRATION_LIMIT_CAPACITY:10}
+      refill-per-second: ${CAMPUS_PASS_REGISTRATION_LIMIT_REFILL:2}
 
