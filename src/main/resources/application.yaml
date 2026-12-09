@@ -26,12 +26,14 @@ spring:
     listener:
       simple:
         prefetch: 1  #每次只能获取一条消息，处理完成才能获取下一个消息，避免预分配导致处理速度不同的消费者均分要处理的消息
-        retry:
-          enabled: true
-          max-retries: 3
-          initial-interval: 1s
-          multiplier: 2
-          max-interval: 10s
+        # 容器层重试已注释：spring-retry 不在依赖树中，以下配置为死配置。
+        # 发 MQ 失败的retry由 outbox 投递任务负责，消费失败由业务 DLQ + tb_event_failed 负责。
+        # retry:
+        #   enabled: true
+        #   max-retries: 3
+        #   initial-interval: 1s
+        #   multiplier: 2
+        #   max-interval: 10s
         default-requeue-rejected: false #被拒绝后，不会返回原队列
   jackson:
       default-property-inclusion: non_null #json处理忽略空字段
