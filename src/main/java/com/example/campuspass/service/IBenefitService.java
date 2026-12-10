@@ -31,4 +31,9 @@ public interface IBenefitService extends IService<BenefitGrant> {
      * 批量回收某活动的所有有效凭证（用于活动取消）。
      */
     void revokeByActivity(Long activityId);
+
+    /**
+     * 把已结束活动的有效凭证置为过期（status=2）。返回处理条数。
+     */
+    int expireByEndedActivities();
 }

@@ -149,6 +149,12 @@ public class BenefitServiceImpl extends ServiceImpl<BenefitGrantMapper, BenefitG
                 .update();
     }
 
+    @Override
+    public int expireByEndedActivities() {
+        // 用子查询一次更新，避免把所有活动 id 拉到内存；Mapper 返回影响行数
+        return baseMapper.expireByEndedActivities(LocalDateTime.now());
+    }
+
     /** 12 位大写字母数字，全局唯一由 uk_benefit_code 保证 */
     private String generateCode() {
         return RandomUtil.randomStringUpper(12);
