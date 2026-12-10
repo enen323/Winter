@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.campuspass.dto.ActivityDTO;
 import com.example.campuspass.dto.ActivityOfRegistrationDTO;
+import com.example.campuspass.dto.BizEventDTO;
 import com.example.campuspass.dto.Result;
 import com.example.campuspass.entity.Activity;
 import com.example.campuspass.entity.Registration;
@@ -18,8 +19,10 @@ import com.example.campuspass.service.IActivityService;
 import com.example.campuspass.service.IRegistrationService;
 import com.example.campuspass.service.IWaitListService;
 import com.example.campuspass.service.support.ActivityLock;
+import com.example.campuspass.service.support.BizEventPublisher;
 import com.example.campuspass.utils.RedissonUtils;
 import com.example.campuspass.utils.enums.ActivityTypeEnum;
+import com.example.campuspass.utils.enums.BizEventType;
 import com.example.campuspass.utils.lua_execute.ExecuteSaveHashMapLua;
 import com.example.campuspass.vo.ActivityPageVO;
 import com.example.campuspass.vo.ActivityVO;
@@ -39,8 +42,10 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.*;
 
 import static com.example.campuspass.exception.BusinessException.error;
@@ -72,6 +77,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Autowired
     private RedissonUtils redissonUtils;
+
+    @Autowired
+    private BizEventPublisher bizEventPublisher;
 
     @Autowired
     private ExecuteSaveHashMapLua executeSaveHashMapLua;
@@ -248,7 +256,27 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result<Void> forceCancelActivityForAdmin(Long activityId) {
         checkIfAdmin();
-        cancelLockedActivity(mutationGuard.lock(activityId));
+        Activity activity = mutationGuard.lock(activityId);
+        if (activity.getStatus() == 2) {
+            return Result.ok();
+        }
+        // 取消后参与者状态会被改写，必须在取消前收集接收人
+        Set<Long> userIds = new LinkedHashSet<>();
+        for (Registration r : registrationService.lambdaQuery()
+                .eq(Registration::getActivityId, activityId).eq(Registration::getStatus, 0).list()) {
+            userIds.add(r.getUserId());
+        }
+        for (WaitList w : waitListService.lambdaQuery()
+                .eq(WaitList::getActivityId, activityId).eq(WaitList::getStatus, 0).list()) {
+            userIds.add(w.getUserId());
+        }
+
+        cancelLockedActivity(activity);
+
+        BizEventDTO event = BizEventDTO.of(BizEventType.ACTIVITY_CANCELLED, null, activityId, activity.getActivityName());
+        event.getPayload().put("userIds", new ArrayList<>(userIds));
+        bizEventPublisher.publishInTx(event);
+
         removeActivityCacheAfterCommitWhenCancel(activityId);
         return Result.ok();
     }

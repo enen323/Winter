@@ -5,14 +5,17 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.campuspass.dto.BizEventDTO;
 import com.example.campuspass.dto.MessageDTO;
 import com.example.campuspass.dto.Result;
 import com.example.campuspass.dto.UserDTO;
+import com.example.campuspass.utils.enums.BizEventType;
 import com.example.campuspass.entity.*;
 import com.example.campuspass.listener.RegistrationDeadLetterConsumer;
 import com.example.campuspass.mapper.RegistrationMapper;
 import com.example.campuspass.service.*;
 import com.example.campuspass.service.support.ActivityLock;
+import com.example.campuspass.service.support.BizEventPublisher;
 import com.example.campuspass.service.support.RegistrationRateLimiter;
 import com.example.campuspass.service.support.UserLock;
 import com.example.campuspass.vo.PageResultVO;
@@ -62,6 +65,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
     private RegistrationDeadLetterConsumer registrationDeadLetterConsumer;
     @Autowired
     private RegistrationRateLimiter registrationRateLimiter;
+    @Autowired
+    private BizEventPublisher bizEventPublisher;
     @Autowired
     @Lazy
     private RegistrationServiceImpl self;
@@ -220,6 +225,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                     error(ErrorCode.SERVICE_BUSY, "服务器异常，请重试");
                 }
             }
+            bizEventPublisher.publishInTx(
+                    BizEventDTO.of(BizEventType.WAITLIST_JOINED, userId, activityId, activity.getActivityName()));
             return;
         }
 
@@ -244,6 +251,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                 error(ErrorCode.SERVICE_BUSY, "服务器异常，请重试");
             }
         }
+        bizEventPublisher.publishInTx(
+                BizEventDTO.of(BizEventType.REGISTRATION_SUCCESS, userId, activityId, activity.getActivityName()));
     }
 
     @Override
@@ -273,6 +282,8 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                 .apply("remaining_capacity < total_capacity")
                 .setSql("remaining_capacity = remaining_capacity + 1").update());
         activity.setRemainingCapacity(activity.getRemainingCapacity() + 1);
+        bizEventPublisher.publishInTx(
+                BizEventDTO.of(BizEventType.REGISTRATION_CANCELLED, userId, activityId, activity.getActivityName()));
         // 截止后允许取消，但不再递补；候补已转正记录保留为历史，不改成已取消。
         int tag = 1;
         if (activity.getStatus() == 1 && LocalDateTime.now().isBefore(activity.getRegistrationEndTime())) {
@@ -384,6 +395,9 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                     .eq(WaitList::getWaitId, head.getWaitId()).eq(WaitList::getStatus, 0)
                     .set(WaitList::getStatus, 1).set(WaitList::getPromotedTime, promotedTime).update());
             takeSeat(activity);
+            bizEventPublisher.publishInTx(
+                    BizEventDTO.of(BizEventType.WAITLIST_PROMOTED, head.getUserId(),
+                            activity.getActivityId(), activity.getActivityName()));
             return 0;
     }
 
