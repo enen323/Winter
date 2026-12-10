@@ -2,8 +2,10 @@ package com.example.campuspass.controller;
 
 import com.example.campuspass.dto.Result;
 import com.example.campuspass.service.IActivityService;
+import com.example.campuspass.service.IEventFailedService;
 import com.example.campuspass.service.IUserService;
 import com.example.campuspass.vo.ActivityPageVO;
+import com.example.campuspass.vo.EventFailedVO;
 import com.example.campuspass.vo.PageResultVO;
 import com.example.campuspass.vo.UserVO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +23,9 @@ public class AdminController {
 
     @Autowired
     private IActivityService activityService;
+
+    @Autowired
+    private IEventFailedService eventFailedService;
 
     @GetMapping("/users")
     public Result<PageResultVO<UserVO>> pageAllUsers(@Min(1)@RequestParam("pages")Integer pages){
@@ -45,6 +50,21 @@ public class AdminController {
     @PostMapping("/activity/cancel/{activityId}")
     public Result<Void> forceCancelActivity(@PathVariable("activityId") Long activityId) {
         return activityService.forceCancelActivityForAdmin(activityId);
+    }
+
+    @GetMapping("/failed-events")
+    public Result<PageResultVO<EventFailedVO>> pageFailedEvents(@Min(1) @RequestParam("pages") Integer pages) {
+        return eventFailedService.pageFailedEvents(pages);
+    }
+
+    @PostMapping("/failed-events/{failedId}/replay")
+    public Result<Boolean> replayFailedEvent(@PathVariable("failedId") Long failedId) {
+        return Result.ok(eventFailedService.replayOne(failedId));
+    }
+
+    @PostMapping("/failed-events/replay-all")
+    public Result<Integer> replayAllFailedEvents() {
+        return Result.ok(eventFailedService.replayAllPending());
     }
 
 }
