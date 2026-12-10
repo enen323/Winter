@@ -110,6 +110,17 @@ export interface RequestVO {
   status: number
 }
 
+export interface NotificationVO {
+  notificationId: number
+  type: string
+  title: string
+  content: string
+  activityId?: number
+  isRead: number
+  createTime: string
+  readTime?: string
+}
+
 export interface UserVO {
   userId: number
   userName: string

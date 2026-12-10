@@ -1,12 +1,40 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 
+import { getUnreadCount } from '@/api/notification'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const unreadCount = ref(0)
+let unreadTimer: ReturnType<typeof setInterval> | undefined
+
+async function loadUnread(): Promise<void> {
+  if (!authStore.isLoggedIn) {
+    unreadCount.value = 0
+    return
+  }
+  try {
+    const result = await getUnreadCount()
+    unreadCount.value = result.data ?? 0
+  } catch {
+    unreadCount.value = 0
+  }
+}
+
+watch(() => authStore.isLoggedIn, () => { void loadUnread() })
+
+onMounted(() => {
+  void loadUnread()
+  unreadTimer = setInterval(() => { void loadUnread() }, 30_000)
+})
+
+onUnmounted(() => {
+  if (unreadTimer !== undefined) clearInterval(unreadTimer)
+})
 
 async function handleLogout(): Promise<void> {
   await authStore.logout()
@@ -27,6 +55,10 @@ async function handleLogout(): Promise<void> {
           发现活动
         </RouterLink>
         <RouterLink :class="{ active: route.name === 'records' }" to="/records">我的记录</RouterLink>
+        <RouterLink :class="{ active: route.name === 'notifications' }" to="/notifications">
+          通知
+          <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        </RouterLink>
         <RouterLink
           :class="{ active: ['my-activities', 'activity-create', 'activity-edit', 'activity-manage'].includes(String(route.name)) }"
           to="/my-activities"
@@ -91,10 +123,26 @@ async function handleLogout(): Promise<void> {
 }
 
 nav a {
+  position: relative;
   padding: 23px 12px 20px;
   color: #667085;
   text-decoration: none;
   border-bottom: 3px solid transparent;
+}
+
+.unread-badge {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #e24b4a;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
 }
 
   nav a.active {
