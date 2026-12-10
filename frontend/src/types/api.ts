@@ -121,6 +121,16 @@ export interface NotificationVO {
   readTime?: string
 }
 
+export interface BenefitVO {
+  grantId: number
+  activityId: number
+  activityName?: string
+  benefitType: string
+  benefitCode: string
+  status: number
+  grantTime: string
+}
+
 export interface UserVO {
   userId: number
   userName: string

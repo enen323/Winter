@@ -65,6 +65,7 @@ async function handleLogout(): Promise<void> {
         >
           我的活动
         </RouterLink>
+        <RouterLink :class="{ active: route.name === 'benefits' }" to="/benefits">我的权益</RouterLink>
         <RouterLink v-if="authStore.isAdmin" :class="{ active: route.name === 'admin' }" to="/admin">
           平台管理
         </RouterLink>
