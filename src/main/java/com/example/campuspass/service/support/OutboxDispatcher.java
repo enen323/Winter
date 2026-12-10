@@ -61,7 +61,7 @@ public class OutboxDispatcher {
 
     private void handleFailure(EventOutbox record, Exception e) {
         int nextRetry = record.getRetryCount() + 1;
-        if (nextRetry > MAX_RETRY) {
+        if (isRetryExhausted(nextRetry)) {
             saveFailedRecord(record, nextRetry, e);
             eventOutboxService.lambdaUpdate()
                     .eq(EventOutbox::getOutboxId, record.getOutboxId())
@@ -71,13 +71,23 @@ public class OutboxDispatcher {
             return;
         }
 
-        long delaySeconds = (1L << record.getRetryCount()) * RETRY_BASE_SECONDS;
+        long delaySeconds = nextRetryDelaySeconds(record.getRetryCount());
         eventOutboxService.lambdaUpdate()
                 .eq(EventOutbox::getOutboxId, record.getOutboxId())
                 .set(EventOutbox::getRetryCount, nextRetry)
                 .set(EventOutbox::getNextRetryTime, LocalDateTime.now().plusSeconds(delaySeconds))
                 .update();
         log.warn("outbox记录{}投递失败，第{}次重试，{}秒后再次投递", record.getOutboxId(), nextRetry, delaySeconds, e);
+    }
+
+    /** 指数退避：retryCount=0..4 → 30/60/120/240/480 秒，单测按此契约校验 */
+    static long nextRetryDelaySeconds(int retryCount) {
+        return (1L << retryCount) * RETRY_BASE_SECONDS;
+    }
+
+    /** 第 6 次失败（nextRetry=6 > 5）判定为耗尽，转失败表并停止重试 */
+    static boolean isRetryExhausted(int nextRetryCount) {
+        return nextRetryCount > MAX_RETRY;
     }
 
     private void saveFailedRecord(EventOutbox record, int retryCount, Exception e) {
