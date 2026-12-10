@@ -9493,6 +9493,730 @@
                 "inheritPostProcessors": {},
                 "inheritPreProcessors": {}
               }
+            },
+            {
+              "name": "pageFailedEvents",
+              "api": {
+                "id": "920000007",
+                "method": "get",
+                "path": "/admin/failed-events",
+                "parameters": {
+                  "path": [],
+                  "query": [
+                    {
+                      "id": "pages",
+                      "name": "pages",
+                      "required": false,
+                      "enable": true,
+                      "description": "",
+                      "example": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                      },
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{adminToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000006,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": 910000011,
+                    "code": "403",
+                    "name": "无权执行此操作",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据，失败时通常为空"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": null,
+                    "description": "无权执行此操作",
+                    "contentType": "json",
+                    "mediaType": "application/json",
+                    "oasExtensions": {}
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "分页查询失败事件",
+                "tags": [
+                  "管理员模块"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "pageFailedEvents",
+                "sourceUrl": "",
+                "ordering": 106,
+                "cases": [
+                  {
+                    "id": 900000103,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-管理员查询第一页",
+                    "responseId": "910000006",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [
+                        {
+                          "id": "pages#case",
+                          "relatedId": "pages",
+                          "relatedName": "pages",
+                          "name": "pages",
+                          "type": "integer",
+                          "value": "1",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000104,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "失败-普通用户无权限",
+                    "responseId": "910000011",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [
+                        {
+                          "id": "pages#case",
+                          "relatedId": "pages",
+                          "relatedName": "pages",
+                          "name": "pages",
+                          "type": "integer",
+                          "value": "1",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "cookie": [],
+                      "header": []
+                    },
+                    "auth": {
+                      "type": "securityscheme"
+                    },
+                    "securityScheme": {
+                      "schemeGroups": [
+                        {
+                          "id": "sph1tlP2ps0aQPKMs4Lbq",
+                          "schemeIds": [
+                            1884535
+                          ]
+                        }
+                      ],
+                      "required": true,
+                      "use": {
+                        "id": "sph1tlP2ps0aQPKMs4Lbq",
+                        "configs": {
+                          "1884535": {
+                            "authConfigs": {
+                              "x-apifox": {
+                                "token": "{{bearerToken}}"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "scopes": {
+                        "sph1tlP2ps0aQPKMs4Lbq": {
+                          "1884535": []
+                        }
+                      }
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "replayFailedEvent",
+              "api": {
+                "id": "920000008",
+                "method": "post",
+                "path": "/admin/failed-events/{failedId}/replay",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "failedId#0",
+                      "name": "failedId",
+                      "required": true,
+                      "enable": true,
+                      "description": "",
+                      "example": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{adminToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000007,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": 910000012,
+                    "code": "403",
+                    "name": "无权执行此操作",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据，失败时通常为空"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": null,
+                    "description": "无权执行此操作",
+                    "contentType": "json",
+                    "mediaType": "application/json",
+                    "oasExtensions": {}
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "重放单条失败事件",
+                "tags": [
+                  "管理员模块"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "replayFailedEvent",
+                "sourceUrl": "",
+                "ordering": 107,
+                "cases": [
+                  {
+                    "id": 900000105,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-需替换为当前失败事件id",
+                    "responseId": "910000007",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "failedId#case",
+                          "relatedId": "failedId#0",
+                          "relatedName": "failedId",
+                          "name": "failedId",
+                          "type": "integer",
+                          "value": "{{failedEventId}}",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000106,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "失败-普通用户无权限",
+                    "responseId": "910000012",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "failedId#case",
+                          "relatedId": "failedId#0",
+                          "relatedName": "failedId",
+                          "name": "failedId",
+                          "type": "integer",
+                          "value": "{{failedEventId}}",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    },
+                    "auth": {
+                      "type": "securityscheme"
+                    },
+                    "securityScheme": {
+                      "schemeGroups": [
+                        {
+                          "id": "sph1tlP2ps0aQPKMs4Lbq",
+                          "schemeIds": [
+                            1884535
+                          ]
+                        }
+                      ],
+                      "required": true,
+                      "use": {
+                        "id": "sph1tlP2ps0aQPKMs4Lbq",
+                        "configs": {
+                          "1884535": {
+                            "authConfigs": {
+                              "x-apifox": {
+                                "token": "{{bearerToken}}"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "scopes": {
+                        "sph1tlP2ps0aQPKMs4Lbq": {
+                          "1884535": []
+                        }
+                      }
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "replayAllFailedEvents",
+              "api": {
+                "id": "920000009",
+                "method": "post",
+                "path": "/admin/failed-events/replay-all",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{adminToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000008,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": 910000013,
+                    "code": "403",
+                    "name": "无权执行此操作",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据，失败时通常为空"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": null,
+                    "description": "无权执行此操作",
+                    "contentType": "json",
+                    "mediaType": "application/json",
+                    "oasExtensions": {}
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "批量重放待重放的失败事件",
+                "tags": [
+                  "管理员模块"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "replayAllFailedEvents",
+                "sourceUrl": "",
+                "ordering": 108,
+                "cases": [
+                  {
+                    "id": 900000107,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-批量重放待处理事件",
+                    "responseId": "910000008",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000108,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "失败-普通用户无权限",
+                    "responseId": "910000013",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    },
+                    "auth": {
+                      "type": "securityscheme"
+                    },
+                    "securityScheme": {
+                      "schemeGroups": [
+                        {
+                          "id": "sph1tlP2ps0aQPKMs4Lbq",
+                          "schemeIds": [
+                            1884535
+                          ]
+                        }
+                      ],
+                      "required": true,
+                      "use": {
+                        "id": "sph1tlP2ps0aQPKMs4Lbq",
+                        "configs": {
+                          "1884535": {
+                            "authConfigs": {
+                              "x-apifox": {
+                                "token": "{{bearerToken}}"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "scopes": {
+                        "sph1tlP2ps0aQPKMs4Lbq": {
+                          "1884535": []
+                        }
+                      }
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
             }
           ]
         },
@@ -10046,6 +10770,1083 @@
                     "postProcessors": [],
                     "inheritPostProcessors": true,
                     "inheritPreProcessors": true
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            }
+          ]
+        },
+        {
+          "name": "通知与权益",
+          "id": 920000001,
+          "auth": {},
+          "securityScheme": {},
+          "parentId": 0,
+          "serverId": "",
+          "description": "",
+          "identityPattern": {
+            "httpApi": {
+              "type": "methodAndPath",
+              "bodyType": "",
+              "fields": []
+            }
+          },
+          "shareSettings": {},
+          "visibility": "SHARED",
+          "moduleId": 8680635,
+          "preProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "postProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "inheritPostProcessors": {},
+          "inheritPreProcessors": {},
+          "items": [
+            {
+              "name": "pageMyNotifications",
+              "api": {
+                "id": "920000000",
+                "method": "get",
+                "path": "/notification/mine",
+                "parameters": {
+                  "path": [],
+                  "query": [
+                    {
+                      "id": "pages",
+                      "name": "pages",
+                      "required": true,
+                      "enable": true,
+                      "description": "",
+                      "example": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                      },
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000000,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": 910000009,
+                    "code": "400",
+                    "name": "请求参数错误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据，失败时通常为空"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": null,
+                    "description": "请求参数错误",
+                    "contentType": "json",
+                    "mediaType": "application/json",
+                    "oasExtensions": {}
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "分页查询我的站内通知",
+                "tags": [
+                  "站内通知"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "pageMyNotifications",
+                "sourceUrl": "",
+                "ordering": 100,
+                "cases": [
+                  {
+                    "id": 900000094,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-查询第一页",
+                    "responseId": "910000000",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [
+                        {
+                          "id": "pages#case",
+                          "relatedId": "pages",
+                          "relatedName": "pages",
+                          "name": "pages",
+                          "type": "integer",
+                          "value": "1",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000095,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "失败-页码为零",
+                    "responseId": "910000009",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [
+                        {
+                          "id": "pages#case",
+                          "relatedId": "pages",
+                          "relatedName": "pages",
+                          "name": "pages",
+                          "type": "integer",
+                          "value": "0",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "cookie": [],
+                      "header": []
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "countUnreadNotifications",
+              "api": {
+                "id": "920000002",
+                "method": "get",
+                "path": "/notification/unread-count",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000001,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "查询我的未读通知数",
+                "tags": [
+                  "站内通知"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "countUnreadNotifications",
+                "sourceUrl": "",
+                "ordering": 101,
+                "cases": [
+                  {
+                    "id": 900000096,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-查询未读数",
+                    "responseId": "910000001",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "markNotificationRead",
+              "api": {
+                "id": "920000003",
+                "method": "post",
+                "path": "/notification/{notificationId}/read",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "notificationId#0",
+                      "name": "notificationId",
+                      "required": true,
+                      "enable": true,
+                      "description": "",
+                      "example": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000002,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": 910000010,
+                    "code": "404",
+                    "name": "资源不存在",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据，失败时通常为空"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": null,
+                    "description": "资源不存在",
+                    "contentType": "json",
+                    "mediaType": "application/json",
+                    "oasExtensions": {}
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "将单条通知标记为已读",
+                "tags": [
+                  "站内通知"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "markNotificationRead",
+                "sourceUrl": "",
+                "ordering": 102,
+                "cases": [
+                  {
+                    "id": 900000097,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-需替换为当前用户的通知id",
+                    "responseId": "910000002",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "notificationId#case",
+                          "relatedId": "notificationId#0",
+                          "relatedName": "notificationId",
+                          "name": "notificationId",
+                          "type": "integer",
+                          "value": "{{notificationId}}",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000098,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "失败-通知不存在",
+                    "responseId": "910000010",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "notificationId#case",
+                          "relatedId": "notificationId#0",
+                          "relatedName": "notificationId",
+                          "name": "notificationId",
+                          "type": "integer",
+                          "value": "999999999",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "markAllNotificationsRead",
+              "api": {
+                "id": "920000004",
+                "method": "post",
+                "path": "/notification/read-all",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000003,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "将我的全部未读通知标记为已读",
+                "tags": [
+                  "站内通知"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "markAllNotificationsRead",
+                "sourceUrl": "",
+                "ordering": 103,
+                "cases": [
+                  {
+                    "id": 900000099,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-全部标记已读",
+                    "responseId": "910000003",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "listMyBenefits",
+              "api": {
+                "id": "920000005",
+                "method": "get",
+                "path": "/benefit/mine",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000004,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "查询我名下所有有效入场凭证",
+                "tags": [
+                  "权益凭证"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "listMyBenefits",
+                "sourceUrl": "",
+                "ordering": 104,
+                "cases": [
+                  {
+                    "id": 900000100,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-查询我的有效凭证",
+                    "responseId": "910000004",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  }
+                ],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8680635,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "listMyBenefitsOfActivity",
+              "api": {
+                "id": "920000006",
+                "method": "get",
+                "path": "/benefit/mine/activity/{activityId}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "activityId#0",
+                      "name": "activityId",
+                      "required": true,
+                      "enable": true,
+                      "description": "",
+                      "example": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {
+                  "type": "securityscheme"
+                },
+                "securityScheme": {
+                  "schemeGroups": [
+                    {
+                      "id": "sph1tlP2ps0aQPKMs4Lbq",
+                      "schemeIds": [
+                        1884535
+                      ]
+                    }
+                  ],
+                  "required": true,
+                  "use": {
+                    "id": "sph1tlP2ps0aQPKMs4Lbq",
+                    "configs": {
+                      "1884535": {
+                        "authConfigs": {
+                          "x-apifox": {
+                            "token": "{{bearerToken}}"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scopes": {
+                    "sph1tlP2ps0aQPKMs4Lbq": {
+                      "1884535": []
+                    }
+                  }
+                },
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": 910000005,
+                    "code": "200",
+                    "name": "",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer",
+                          "description": "业务状态码"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "结果说明"
+                        },
+                        "data": {
+                          "nullable": true,
+                          "description": "响应数据"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "OK",
+                    "contentType": "json",
+                    "mediaType": "*/*",
+                    "oasExtensions": ""
+                  }
+                ],
+                "responseExamples": [],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": false,
+                  "additionalContentTypes": [],
+                  "oasExtensions": ""
+                },
+                "description": "查询我在指定活动下的有效入场凭证",
+                "tags": [
+                  "权益凭证"
+                ],
+                "status": "released",
+                "serverId": "",
+                "operationId": "listMyBenefitsOfActivity",
+                "sourceUrl": "",
+                "ordering": 105,
+                "cases": [
+                  {
+                    "id": 900000101,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-需使用已报名的活动",
+                    "responseId": "910000005",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "activityId#case",
+                          "relatedId": "activityId#0",
+                          "relatedName": "activityId",
+                          "name": "activityId",
+                          "type": "integer",
+                          "value": "{{registeredActivityId}}",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
+                  },
+                  {
+                    "id": 900000102,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功-活动不存在时返回空列表",
+                    "responseId": "910000005",
+                    "visibility": "PRIVATE",
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPreProcessors": true,
+                    "inheritPostProcessors": true,
+                    "parameters": {
+                      "path": [
+                        {
+                          "id": "activityId#case",
+                          "relatedId": "activityId#0",
+                          "relatedName": "activityId",
+                          "name": "activityId",
+                          "type": "integer",
+                          "value": "999999999",
+                          "enable": true,
+                          "description": "",
+                          "isDelete": false
+                        }
+                      ],
+                      "query": [],
+                      "cookie": [],
+                      "header": []
+                    }
                   }
                 ],
                 "mocks": [],
