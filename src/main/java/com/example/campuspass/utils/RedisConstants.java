@@ -28,5 +28,10 @@ public class RedisConstants {
     // 报名令牌桶，后接活动 ID
     public static final String REGISTRATION_RATE_LIMIT_KEY_PREFIX = "registration:rate:activity:";
 
+    // 活动详情热点榜（ZSET，score 为窗口内访问次数）
+    public static final String HOTSPOT_KEY = "hotspot:activity:detail";
+    // 活动详情缓存失效广播频道，消息体为 activityId
+    public static final String ACTIVITY_CACHE_INVALIDATE_CHANNEL = "activity:cache:invalidate";
+
     public static final Long LOGIN_TTL=60*12L;
 }

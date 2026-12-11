@@ -51,4 +51,10 @@ campus-pass:
       enabled: ${CAMPUS_PASS_REGISTRATION_LIMIT_ENABLED:true}
       capacity: ${CAMPUS_PASS_REGISTRATION_LIMIT_CAPACITY:100}
       refill-per-second: ${CAMPUS_PASS_REGISTRATION_LIMIT_REFILL:20}
+  hotspot:
+    enabled: ${CAMPUS_PASS_HOTSPOT_ENABLED:true}
+    window-ms: 10000
+    top-n: 50
+    local-max-size: 500
+    local-ttl-seconds: 20
 
