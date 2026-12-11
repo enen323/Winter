@@ -45,6 +45,9 @@ public class ActivityHotspotDetector {
     private final AtomicLong lastStaleRemoved = new AtomicLong(0L);
     private final AtomicLong refreshFailures = new AtomicLong(0L);
 
+    private final AtomicLong l1Hits = new AtomicLong(0L);
+    private final AtomicLong l1Misses = new AtomicLong(0L);
+
     public ActivityHotspotDetector(ExecuteHotspot executeHotspot, HotspotProperties properties) {
         this.executeHotspot = executeHotspot;
         this.properties = properties;
@@ -61,6 +64,14 @@ public class ActivityHotspotDetector {
     /** 热点判定：一次 HashSet 查找。探测器关闭时一律返回 false。 */
     public boolean isHot(Long activityId) {
         return properties.isEnabled() && activityId != null && hotActivityIds.contains(activityId);
+    }
+
+    public void recordL1Hit() {
+        l1Hits.incrementAndGet();
+    }
+
+    public void recordL1Miss() {
+        l1Misses.incrementAndGet();
     }
 
     /**
@@ -161,6 +172,9 @@ public class ActivityHotspotDetector {
 
     /** 观测快照：返回当前榜单、白名单大小与刷新统计。 */
     public HotspotSnapshot snapshot() {
+        long hits = l1Hits.get();
+        long misses = l1Misses.get();
+        double hitRate = hits + misses == 0L ? 0.0 : (double) hits / (hits + misses);
         return new HotspotSnapshot(
                 List.copyOf(topEntries),
                 hotActivityIds.size(),
@@ -170,7 +184,10 @@ public class ActivityHotspotDetector {
                 refreshFailures.get(),
                 properties.getWindowBuckets(),
                 properties.getWindowMs(),
-                properties.getTopN());
+                properties.getTopN(),
+                hits,
+                misses,
+                hitRate);
     }
 
     @Getter
@@ -195,10 +212,14 @@ public class ActivityHotspotDetector {
         private final int windowBuckets;
         private final long windowMs;
         private final int topN;
+        private final long l1Hits;
+        private final long l1Misses;
+        private final double l1HitRate;
 
         public HotspotSnapshot(List<HotspotEntry> topEntries, int whiteListSize, long lastBucketId,
                                long lastReportPairs, long lastStaleRemoved, long refreshFailures,
-                               int windowBuckets, long windowMs, int topN) {
+                               int windowBuckets, long windowMs, int topN,
+                               long l1Hits, long l1Misses, double l1HitRate) {
             this.topEntries = topEntries;
             this.whiteListSize = whiteListSize;
             this.lastBucketId = lastBucketId;
@@ -208,6 +229,9 @@ public class ActivityHotspotDetector {
             this.windowBuckets = windowBuckets;
             this.windowMs = windowMs;
             this.topN = topN;
+            this.l1Hits = l1Hits;
+            this.l1Misses = l1Misses;
+            this.l1HitRate = l1HitRate;
         }
     }
 }

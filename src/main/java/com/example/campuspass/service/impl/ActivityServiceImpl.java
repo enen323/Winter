@@ -18,6 +18,7 @@ import com.example.campuspass.mapper.ActivityMapper;
 import com.example.campuspass.service.IActivityService;
 import com.example.campuspass.service.IRegistrationService;
 import com.example.campuspass.service.IWaitListService;
+import com.example.campuspass.service.support.ActivityDetailMultiCache;
 import com.example.campuspass.service.support.ActivityHotspotDetector;
 import com.example.campuspass.service.support.ActivityLock;
 import com.example.campuspass.service.support.BizEventPublisher;
@@ -86,6 +87,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     private ActivityHotspotDetector activityHotspotDetector;
 
     @Autowired
+    private ActivityDetailMultiCache activityDetailMultiCache;
+
+    @Autowired
     private ExecuteSaveHashMapLua executeSaveHashMapLua;
 
     @Autowired
@@ -114,20 +118,26 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     public Result<ActivityVO> getActivityDetail(Long activityId) {
         activityHotspotDetector.record(activityId);
         String key = ACTIVITY_DETAIL_KEY_PREFIX + activityId;
-        String jsonStr = stringRedisTemplate.opsForValue().get(key);
+        // 多层读取：热点走 L1→L2→L3，非热点直接 L2→L3；回源逻辑封装为 loader
+        String jsonStr = activityDetailMultiCache.get(activityId, ignored -> loadActivityJson(key, activityId));
         if (CACHE_NOT_FOUND_VALUE.equals(jsonStr)) {
             error(ErrorCode.ACTIVITY_NOT_FOUND, "活动不存在");
         }
-        ActivityVO activityVO = JSONUtil.toBean(jsonStr, ActivityVO.class);
         if (StrUtil.isBlank(jsonStr)) {
-            String value = redissonUtils.cacheResetForString(key, Duration.ofSeconds(120L + ThreadLocalRandom.current().nextLong(0L,30L))
-                    , () -> self.loadJsonStr(activityId));//空括号是指这里的get方法,不需要形参
-            if (value == null) {
-                error(ErrorCode.INTERNAL_ERROR, "服务器异常");
-            }
-            activityVO = JSONUtil.toBean(value, ActivityVO.class);
+            error(ErrorCode.INTERNAL_ERROR, "服务器异常");
         }
-        return Result.ok(activityVO);
+        return Result.ok(JSONUtil.toBean(jsonStr, ActivityVO.class));
+    }
+
+    /** L2 Redis 回源：命中直接返回；未命中用互斥锁重建（含空值缓存与随机 TTL 防雪崩）。 */
+    private String loadActivityJson(String key, Long activityId) {
+        String jsonStr = stringRedisTemplate.opsForValue().get(key);
+        if (StrUtil.isNotBlank(jsonStr)) {
+            return jsonStr;
+        }
+        return redissonUtils.cacheResetForString(key,
+                Duration.ofSeconds(120L + ThreadLocalRandom.current().nextLong(0L, 30L)),
+                () -> self.loadJsonStr(activityId));
     }
 
     public String loadJsonStr(Long activityId) {
