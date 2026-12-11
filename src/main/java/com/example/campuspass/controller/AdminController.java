@@ -4,6 +4,7 @@ import com.example.campuspass.dto.Result;
 import com.example.campuspass.service.IActivityService;
 import com.example.campuspass.service.IEventFailedService;
 import com.example.campuspass.service.IUserService;
+import com.example.campuspass.service.support.ActivityHotspotDetector;
 import com.example.campuspass.vo.ActivityPageVO;
 import com.example.campuspass.vo.EventFailedVO;
 import com.example.campuspass.vo.PageResultVO;
@@ -26,6 +27,14 @@ public class AdminController {
 
     @Autowired
     private IEventFailedService eventFailedService;
+
+    @Autowired
+    private ActivityHotspotDetector activityHotspotDetector;
+
+    @GetMapping("/cache/hotspots")
+    public Result<ActivityHotspotDetector.HotspotSnapshot> hotspots() {
+        return Result.ok(activityHotspotDetector.snapshot());
+    }
 
     @GetMapping("/users")
     public Result<PageResultVO<UserVO>> pageAllUsers(@Min(1)@RequestParam("pages")Integer pages){

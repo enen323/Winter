@@ -30,6 +30,8 @@ public class RedisConstants {
 
     // 活动详情热点榜（ZSET，score 为窗口内访问次数）
     public static final String HOTSPOT_KEY = "hotspot:activity:detail";
+    // 热点时间桶前缀，后接 bucketId = currentTimeMillis / windowMs
+    public static final String HOTSPOT_BUCKET_KEY_PREFIX = "hotspot:activity:detail:bucket:";
     // 活动详情缓存失效广播频道，消息体为 activityId
     public static final String ACTIVITY_CACHE_INVALIDATE_CHANNEL = "activity:cache:invalidate";
 

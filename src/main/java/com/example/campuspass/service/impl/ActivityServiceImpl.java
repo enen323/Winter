@@ -18,6 +18,7 @@ import com.example.campuspass.mapper.ActivityMapper;
 import com.example.campuspass.service.IActivityService;
 import com.example.campuspass.service.IRegistrationService;
 import com.example.campuspass.service.IWaitListService;
+import com.example.campuspass.service.support.ActivityHotspotDetector;
 import com.example.campuspass.service.support.ActivityLock;
 import com.example.campuspass.service.support.BizEventPublisher;
 import com.example.campuspass.utils.RedissonUtils;
@@ -82,6 +83,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     private BizEventPublisher bizEventPublisher;
 
     @Autowired
+    private ActivityHotspotDetector activityHotspotDetector;
+
+    @Autowired
     private ExecuteSaveHashMapLua executeSaveHashMapLua;
 
     @Autowired
@@ -108,6 +112,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Override
     public Result<ActivityVO> getActivityDetail(Long activityId) {
+        activityHotspotDetector.record(activityId);
         String key = ACTIVITY_DETAIL_KEY_PREFIX + activityId;
         String jsonStr = stringRedisTemplate.opsForValue().get(key);
         if (CACHE_NOT_FOUND_VALUE.equals(jsonStr)) {

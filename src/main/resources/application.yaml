@@ -54,6 +54,8 @@ campus-pass:
   hotspot:
     enabled: ${CAMPUS_PASS_HOTSPOT_ENABLED:true}
     window-ms: 10000
+    window-buckets: 6
+    bucket-ttl-seconds: 300
     top-n: 50
     local-max-size: 500
     local-ttl-seconds: 20
