@@ -22,6 +22,7 @@ import com.example.campuspass.service.support.ActivityDetailMultiCache;
 import com.example.campuspass.service.support.ActivityHotspotDetector;
 import com.example.campuspass.service.support.ActivityLock;
 import com.example.campuspass.service.support.BizEventPublisher;
+import com.example.campuspass.service.support.CacheInvalidationPublisher;
 import com.example.campuspass.utils.RedissonUtils;
 import com.example.campuspass.utils.enums.ActivityTypeEnum;
 import com.example.campuspass.utils.enums.BizEventType;
@@ -88,6 +89,9 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Autowired
     private ActivityDetailMultiCache activityDetailMultiCache;
+
+    @Autowired
+    private CacheInvalidationPublisher cacheInvalidationPublisher;
 
     @Autowired
     private ExecuteSaveHashMapLua executeSaveHashMapLua;
@@ -386,6 +390,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                         } catch (Exception e) {
                             log.error("活动{}提交成功但是缓存删除失败", activityId, e);
                         }
+                        cacheInvalidationPublisher.publish(activityId);
 
                         try{
                             self.activityCacheInitialization(activityId);
@@ -465,6 +470,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                         } catch (Exception e) {
                             log.error("活动{}提交成功但是缓存删除失败", activityId, e);
                         }
+                        cacheInvalidationPublisher.publish(activityId);
                     }
                 }
         );
