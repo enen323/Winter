@@ -37,6 +37,8 @@ public enum ErrorCode {
     USER_NOT_FOUND(40400, "用户不存在", HttpStatus.NOT_FOUND),
     ACTIVITY_NOT_FOUND(40401, "活动不存在", HttpStatus.NOT_FOUND),
     REQUEST_NOT_FOUND(40402, "请求不存在", HttpStatus.NOT_FOUND),
+    NOTIFICATION_NOT_FOUND(40403, "通知不存在", HttpStatus.NOT_FOUND),
+    BENEFIT_NOT_FOUND(40404, "权益记录不存在", HttpStatus.NOT_FOUND),
 
     RESOURCE_CONFLICT(40900, "资源已存在", HttpStatus.CONFLICT),
     ACTIVITY_STATE_CONFLICT(40901, "活动状态不允许此操作", HttpStatus.CONFLICT),

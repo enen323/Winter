@@ -25,5 +25,15 @@ public class RedisConstants {
     public static final String CODE_VERIFY_RATE_LIMIT_KEY_PREFIX = "login:times:code:";
     public static final String RESET_PASSWORD_RATE_LIMIT_KEY_PREFIX = "forget-password:times:";
 
+    // 报名令牌桶，后接活动 ID
+    public static final String REGISTRATION_RATE_LIMIT_KEY_PREFIX = "registration:rate:activity:";
+
+    // 活动详情热点榜（ZSET，score 为窗口内访问次数）
+    public static final String HOTSPOT_KEY = "hotspot:activity:detail";
+    // 热点时间桶前缀，后接 bucketId = currentTimeMillis / windowMs
+    public static final String HOTSPOT_BUCKET_KEY_PREFIX = "hotspot:activity:detail:bucket:";
+    // 活动详情缓存失效广播频道，消息体为 activityId
+    public static final String ACTIVITY_CACHE_INVALIDATE_CHANNEL = "activity:cache:invalidate";
+
     public static final Long LOGIN_TTL=60*12L;
 }

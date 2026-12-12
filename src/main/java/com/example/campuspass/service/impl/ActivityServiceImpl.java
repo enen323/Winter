@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.campuspass.dto.ActivityDTO;
 import com.example.campuspass.dto.ActivityOfRegistrationDTO;
+import com.example.campuspass.dto.BizEventDTO;
 import com.example.campuspass.dto.Result;
 import com.example.campuspass.entity.Activity;
 import com.example.campuspass.entity.Registration;
@@ -17,9 +18,14 @@ import com.example.campuspass.mapper.ActivityMapper;
 import com.example.campuspass.service.IActivityService;
 import com.example.campuspass.service.IRegistrationService;
 import com.example.campuspass.service.IWaitListService;
+import com.example.campuspass.service.support.ActivityDetailMultiCache;
+import com.example.campuspass.service.support.ActivityHotspotDetector;
 import com.example.campuspass.service.support.ActivityLock;
+import com.example.campuspass.service.support.BizEventPublisher;
+import com.example.campuspass.service.support.CacheInvalidationPublisher;
 import com.example.campuspass.utils.RedissonUtils;
 import com.example.campuspass.utils.enums.ActivityTypeEnum;
+import com.example.campuspass.utils.enums.BizEventType;
 import com.example.campuspass.utils.lua_execute.ExecuteSaveHashMapLua;
 import com.example.campuspass.vo.ActivityPageVO;
 import com.example.campuspass.vo.ActivityVO;
@@ -39,8 +45,10 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.*;
 
 import static com.example.campuspass.exception.BusinessException.error;
@@ -74,6 +82,18 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     private RedissonUtils redissonUtils;
 
     @Autowired
+    private BizEventPublisher bizEventPublisher;
+
+    @Autowired
+    private ActivityHotspotDetector activityHotspotDetector;
+
+    @Autowired
+    private ActivityDetailMultiCache activityDetailMultiCache;
+
+    @Autowired
+    private CacheInvalidationPublisher cacheInvalidationPublisher;
+
+    @Autowired
     private ExecuteSaveHashMapLua executeSaveHashMapLua;
 
     @Autowired
@@ -100,21 +120,28 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
 
     @Override
     public Result<ActivityVO> getActivityDetail(Long activityId) {
+        activityHotspotDetector.record(activityId);
         String key = ACTIVITY_DETAIL_KEY_PREFIX + activityId;
-        String jsonStr = stringRedisTemplate.opsForValue().get(key);
+        // 多层读取：热点走 L1→L2→L3，非热点直接 L2→L3；回源逻辑封装为 loader
+        String jsonStr = activityDetailMultiCache.get(activityId, ignored -> loadActivityJson(key, activityId));
         if (CACHE_NOT_FOUND_VALUE.equals(jsonStr)) {
             error(ErrorCode.ACTIVITY_NOT_FOUND, "活动不存在");
         }
-        ActivityVO activityVO = JSONUtil.toBean(jsonStr, ActivityVO.class);
         if (StrUtil.isBlank(jsonStr)) {
-            String value = redissonUtils.cacheResetForString(key, Duration.ofSeconds(120L + ThreadLocalRandom.current().nextLong(0L,30L))
-                    , () -> self.loadJsonStr(activityId));//空括号是指这里的get方法,不需要形参
-            if (value == null) {
-                error(ErrorCode.INTERNAL_ERROR, "服务器异常");
-            }
-            activityVO = JSONUtil.toBean(value, ActivityVO.class);
+            error(ErrorCode.INTERNAL_ERROR, "服务器异常");
         }
-        return Result.ok(activityVO);
+        return Result.ok(JSONUtil.toBean(jsonStr, ActivityVO.class));
+    }
+
+    /** L2 Redis 回源：命中直接返回；未命中用互斥锁重建（含空值缓存与随机 TTL 防雪崩）。 */
+    private String loadActivityJson(String key, Long activityId) {
+        String jsonStr = stringRedisTemplate.opsForValue().get(key);
+        if (StrUtil.isNotBlank(jsonStr)) {
+            return jsonStr;
+        }
+        return redissonUtils.cacheResetForString(key,
+                Duration.ofSeconds(120L + ThreadLocalRandom.current().nextLong(0L, 30L)),
+                () -> self.loadJsonStr(activityId));
     }
 
     public String loadJsonStr(Long activityId) {
@@ -248,7 +275,27 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result<Void> forceCancelActivityForAdmin(Long activityId) {
         checkIfAdmin();
-        cancelLockedActivity(mutationGuard.lock(activityId));
+        Activity activity = mutationGuard.lock(activityId);
+        if (activity.getStatus() == 2) {
+            return Result.ok();
+        }
+        // 取消后参与者状态会被改写，必须在取消前收集接收人
+        Set<Long> userIds = new LinkedHashSet<>();
+        for (Registration r : registrationService.lambdaQuery()
+                .eq(Registration::getActivityId, activityId).eq(Registration::getStatus, 0).list()) {
+            userIds.add(r.getUserId());
+        }
+        for (WaitList w : waitListService.lambdaQuery()
+                .eq(WaitList::getActivityId, activityId).eq(WaitList::getStatus, 0).list()) {
+            userIds.add(w.getUserId());
+        }
+
+        cancelLockedActivity(activity);
+
+        BizEventDTO event = BizEventDTO.of(BizEventType.ACTIVITY_CANCELLED, null, activityId, activity.getActivityName());
+        event.getPayload().put("userIds", new ArrayList<>(userIds));
+        bizEventPublisher.publishInTx(event);
+
         removeActivityCacheAfterCommitWhenCancel(activityId);
         return Result.ok();
     }
@@ -343,6 +390,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                         } catch (Exception e) {
                             log.error("活动{}提交成功但是缓存删除失败", activityId, e);
                         }
+                        cacheInvalidationPublisher.publish(activityId);
 
                         try{
                             self.activityCacheInitialization(activityId);
@@ -422,6 +470,7 @@ public class ActivityServiceImpl extends ServiceImpl<ActivityMapper, Activity> i
                         } catch (Exception e) {
                             log.error("活动{}提交成功但是缓存删除失败", activityId, e);
                         }
+                        cacheInvalidationPublisher.publish(activityId);
                     }
                 }
         );

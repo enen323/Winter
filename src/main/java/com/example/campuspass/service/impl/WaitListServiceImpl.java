@@ -5,9 +5,12 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.example.campuspass.dto.BizEventDTO;
 import com.example.campuspass.dto.UserDTO;
 import com.example.campuspass.entity.Activity;
 import com.example.campuspass.service.support.ActivityLock;
+import com.example.campuspass.service.support.BizEventPublisher;
+import com.example.campuspass.utils.enums.BizEventType;
 import com.example.campuspass.dto.Result;
 import com.example.campuspass.entity.User;
 import com.example.campuspass.entity.WaitList;
@@ -56,6 +59,9 @@ public class WaitListServiceImpl extends ServiceImpl<WaitListMapper, WaitList> i
 
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private BizEventPublisher bizEventPublisher;
 
     @Override
     public Result<PageResultVO<WaitListVO>> pageMyWaitLists(Integer pages) {
@@ -109,6 +115,8 @@ public class WaitListServiceImpl extends ServiceImpl<WaitListMapper, WaitList> i
         if (!success) {
             error(ErrorCode.DATA_OPERATION_FAILED, "数据更新失败");
         }
+        bizEventPublisher.publishInTx(
+                BizEventDTO.of(BizEventType.WAITLIST_CANCELLED, userId, activityId, activity.getActivityName()));
         requestService.removeRequestCacheAfterCommit(activityId, userId, 0);
         return Result.ok();
     }

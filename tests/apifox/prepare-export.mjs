@@ -360,6 +360,249 @@ const cases = {
   ],
 }
 
+// ---------------------------------------------------------------------------
+// 通知推送 / 权益发放 / 失败事件重放：阶段 3~5 新增接口
+// 说明：这些接口在 Apifox 里原本不存在，这里按既有节点结构克隆生成，
+// 第二次执行时按 operationId 幂等跳过，只重建用例。
+// ---------------------------------------------------------------------------
+let nextNodeId = 920000000
+
+const folderTemplate = (() => {
+  let found = null
+  const search = (nodes) => {
+    for (const node of nodes ?? []) {
+      if (found) return
+      if (!node.api) {
+        found = node
+        return
+      }
+      search(node.items)
+    }
+  }
+  search(cleanedProject.apiCollection)
+  return clone(found)
+})()
+
+const rootFolder = cleanedProject.apiCollection[0]
+
+function findFolder(name) {
+  let found = null
+  const search = (nodes) => {
+    for (const node of nodes ?? []) {
+      if (found) return
+      if (!node.api && node.name === name) {
+        found = node
+        return
+      }
+      search(node.items)
+    }
+  }
+  search(cleanedProject.apiCollection)
+  return found
+}
+
+function ensureFolder(name) {
+  const existing = findFolder(name)
+  if (existing) return existing
+  const folder = clone(folderTemplate)
+  folder.name = name
+  folder.id = nextNodeId++
+  folder.items = []
+  rootFolder.items.push(folder)
+  return folder
+}
+
+const apiTemplate = clone(apiByOperation.get('pageMyRegistration'))
+
+function buildApi(spec) {
+  const api = clone(apiTemplate)
+  api.id = String(nextNodeId++)
+  api.method = spec.method
+  api.path = spec.path
+  api.operationId = spec.operationId
+  api.description = spec.summary
+  api.tags = [spec.tag]
+  api.parameters = {
+    path: (spec.pathParams ?? []).map((name) => ({
+      id: `${name}#0`,
+      name,
+      required: true,
+      enable: true,
+      description: '',
+      example: '',
+      type: 'integer',
+      schema: { type: 'integer', format: 'int64' },
+      omitGeneratedExample: false,
+    })),
+    query: (spec.queryParams ?? []).map((param) => ({
+      id: param.name,
+      name: param.name,
+      required: param.required ?? true,
+      enable: true,
+      description: '',
+      example: '',
+      type: param.type ?? 'integer',
+      schema: param.schema ?? { type: 'integer', format: 'int32', minimum: 1 },
+      omitGeneratedExample: false,
+    })),
+    cookie: [],
+    header: [],
+  }
+  api.requestBody = {
+    type: 'none',
+    parameters: [],
+    required: false,
+    additionalContentTypes: [],
+    oasExtensions: '',
+  }
+  api.responses = [
+    {
+      id: nextResponseId++,
+      code: '200',
+      name: '',
+      headers: [],
+      jsonSchema: {
+        type: 'object',
+        properties: {
+          code: { type: 'integer', description: '业务状态码' },
+          message: { type: 'string', description: '结果说明' },
+          data: { nullable: true, description: '响应数据' },
+        },
+        required: ['code', 'message'],
+      },
+      itemSchema: {},
+      description: 'OK',
+      contentType: 'json',
+      mediaType: '*/*',
+      oasExtensions: '',
+    },
+  ]
+  api.responseExamples = []
+  api.cases = []
+  api.auth = clone(authTemplate)
+  api.securityScheme = clone(securityTemplate)
+  if (spec.path.startsWith('/admin/')) {
+    replaceDeep(api.securityScheme, '{{bearerToken}}', '{{adminToken}}')
+  }
+  return api
+}
+
+const newApiSpecs = [
+  {
+    folder: '通知与权益',
+    operationId: 'pageMyNotifications',
+    method: 'get',
+    path: '/notification/mine',
+    tag: '站内通知',
+    summary: '分页查询我的站内通知',
+    queryParams: [{ name: 'pages' }],
+    cases: [
+      { name: '成功-查询第一页', status: 200, query: { pages: 1 } },
+      { name: '失败-页码为零', status: 400, query: { pages: 0 } },
+    ],
+  },
+  {
+    folder: '通知与权益',
+    operationId: 'countUnreadNotifications',
+    method: 'get',
+    path: '/notification/unread-count',
+    tag: '站内通知',
+    summary: '查询我的未读通知数',
+    cases: [{ name: '成功-查询未读数', status: 200 }],
+  },
+  {
+    folder: '通知与权益',
+    operationId: 'markNotificationRead',
+    method: 'post',
+    path: '/notification/{notificationId}/read',
+    tag: '站内通知',
+    summary: '将单条通知标记为已读',
+    pathParams: ['notificationId'],
+    cases: [
+      { name: '成功-需替换为当前用户的通知id', status: 200, path: { notificationId: '{{notificationId}}' } },
+      { name: '失败-通知不存在', status: 404, path: { notificationId: '999999999' } },
+    ],
+  },
+  {
+    folder: '通知与权益',
+    operationId: 'markAllNotificationsRead',
+    method: 'post',
+    path: '/notification/read-all',
+    tag: '站内通知',
+    summary: '将我的全部未读通知标记为已读',
+    cases: [{ name: '成功-全部标记已读', status: 200 }],
+  },
+  {
+    folder: '通知与权益',
+    operationId: 'listMyBenefits',
+    method: 'get',
+    path: '/benefit/mine',
+    tag: '权益凭证',
+    summary: '查询我名下所有有效入场凭证',
+    cases: [{ name: '成功-查询我的有效凭证', status: 200 }],
+  },
+  {
+    folder: '通知与权益',
+    operationId: 'listMyBenefitsOfActivity',
+    method: 'get',
+    path: '/benefit/mine/activity/{activityId}',
+    tag: '权益凭证',
+    summary: '查询我在指定活动下的有效入场凭证',
+    pathParams: ['activityId'],
+    cases: [
+      { name: '成功-需使用已报名的活动', status: 200, path: { activityId: '{{registeredActivityId}}' } },
+      { name: '成功-活动不存在时返回空列表', status: 200, path: { activityId: '999999999' } },
+    ],
+  },
+  {
+    folder: '管理员模块',
+    operationId: 'pageFailedEvents',
+    method: 'get',
+    path: '/admin/failed-events',
+    tag: '管理员模块',
+    summary: '分页查询失败事件',
+    queryParams: [{ name: 'pages', required: false }],
+    cases: [
+      { name: '成功-管理员查询第一页', status: 200, query: { pages: 1 } },
+      { name: '失败-普通用户无权限', status: 403, query: { pages: 1 }, authToken: '{{bearerToken}}' },
+    ],
+  },
+  {
+    folder: '管理员模块',
+    operationId: 'replayFailedEvent',
+    method: 'post',
+    path: '/admin/failed-events/{failedId}/replay',
+    tag: '管理员模块',
+    summary: '重放单条失败事件',
+    pathParams: ['failedId'],
+    cases: [
+      { name: '成功-需替换为当前失败事件id', status: 200, path: { failedId: '{{failedEventId}}' } },
+      { name: '失败-普通用户无权限', status: 403, path: { failedId: '{{failedEventId}}' }, authToken: '{{bearerToken}}' },
+    ],
+  },
+  {
+    folder: '管理员模块',
+    operationId: 'replayAllFailedEvents',
+    method: 'post',
+    path: '/admin/failed-events/replay-all',
+    tag: '管理员模块',
+    summary: '批量重放待重放的失败事件',
+    cases: [
+      { name: '成功-批量重放待处理事件', status: 200 },
+      { name: '失败-普通用户无权限', status: 403, authToken: '{{bearerToken}}' },
+    ],
+  },
+]
+
+for (const [index, spec] of newApiSpecs.entries()) {
+  cases[spec.operationId] = spec.cases
+  if (apiByOperation.has(spec.operationId)) continue
+  const api = buildApi(spec)
+  api.ordering = 100 + index
+  ensureFolder(spec.folder).items.push({ name: spec.operationId, api })
+  apiByOperation.set(spec.operationId, api)
+}
+
 for (const [operationId, definitions] of Object.entries(cases)) {
   const api = apiByOperation.get(operationId)
   if (!api) throw new Error(`找不到接口 operationId: ${operationId}`)

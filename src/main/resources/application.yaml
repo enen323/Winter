@@ -10,28 +10,30 @@ spring:
       thread-name-prefix: campus-pass-scheduler-
   datasource:
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: ${MYSQL_URL}
-      username: ${MYSQL_USERNAME}
-      password: ${MYSQL_PASSWORD}
+      url: jdbc:mysql://localhost:3306/campus-pass?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      username: root
+      password: 1234
   data:
       redis:
-        host: ${REDIS_HOST}
+        host: localhost
         port: ${REDIS_PORT:6379}
   rabbitmq:
-    host: ${RABBITMQ_HOST}
+    host: localhost
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME}
-    password: ${RABBITMQ_PASSWORD}
-    virtual-host: ${RABBITMQ_VIRTUAL_HOST}
+    username: admin
+    password: 123456
+    virtual-host: /
     listener:
       simple:
         prefetch: 1  #每次只能获取一条消息，处理完成才能获取下一个消息，避免预分配导致处理速度不同的消费者均分要处理的消息
-        retry:
-          enabled: true
-          max-retries: 3
-          initial-interval: 1s
-          multiplier: 2
-          max-interval: 10s
+        # 容器层重试已注释：spring-retry 不在依赖树中，以下配置为死配置。
+        # 发 MQ 失败的retry由 outbox 投递任务负责，消费失败由业务 DLQ + tb_event_failed 负责。
+        # retry:
+        #   enabled: true
+        #   max-retries: 3
+        #   initial-interval: 1s
+        #   multiplier: 2
+        #   max-interval: 10s
         default-requeue-rejected: false #被拒绝后，不会返回原队列
   jackson:
       default-property-inclusion: non_null #json处理忽略空字段
@@ -43,5 +45,18 @@ logging:
 
 campus-pass:
   jwt:
-    secret-base64: ${CAMPUS_PASS_JWT_SECRET}
+    secret-base64: G+L2Koy0O/lvt29MLiq1x1wJ4lhUgzHQkxy0HXrU9XE=
+  rate-limit:
+    registration:
+      enabled: ${CAMPUS_PASS_REGISTRATION_LIMIT_ENABLED:true}
+      capacity: ${CAMPUS_PASS_REGISTRATION_LIMIT_CAPACITY:100}
+      refill-per-second: ${CAMPUS_PASS_REGISTRATION_LIMIT_REFILL:20}
+  hotspot:
+    enabled: ${CAMPUS_PASS_HOTSPOT_ENABLED:true}
+    window-ms: 10000
+    window-buckets: 6
+    bucket-ttl-seconds: 300
+    top-n: 50
+    local-max-size: 500
+    local-ttl-seconds: 20
 
